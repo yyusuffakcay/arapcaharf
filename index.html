@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arapça Mahreç ve Fesahat Talimi</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter (Arayüz) ve Scheherazade New / Amiri (Harekeli Arapça için en net fontlar) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Inter:wght@400;500;600;700&family=Scheherazade+New:wght@400;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        arabic: ['"Scheherazade New"', '"Amiri"', 'serif'],
+                    },
+                    colors: {
+                        cream: {
+                            50: '#FDFBF7',
+                            100: '#FAF7F2',
+                            200: '#F2ECE1',
+                        },
+                        emerald: {
+                            850: '#064E3B',
+                            950: '#022C22',
+                        },
+                        gold: {
+                            200: '#F3E5AB',
+                            300: '#E5CE7B',
+                            400: '#D4AF37',
+                            500: '#B89228',
+                            600: '#9A771D',
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+
+    <style>
+        /* Arapça harekelerin üst üste binmesini engelleyen ve ferah okuma sağlayan ayarlar */
+        .arabic-text {
+            font-family: 'Scheherazade New', 'Amiri', serif;
+            line-height: 2.2;
+            font-feature-settings: "kern" 1, "liga" 1, "mark" 1, "mkmk" 1;
+        }
+        
+        html {
+            scroll-behavior: smooth;
+        }
+
+        /* Aktif hece butonu animasyonu */
+        @keyframes pulseSoft {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.03); }
+            100% { transform: scale(1); }
+        }
+        .animate-pulse-soft {
+            animation: pulseSoft 0.25s ease-in-out;
+        }
+    </style>
+</head>
+<body class="bg-cream-100 text-stone-800 min-h-screen flex flex-col selection:bg-emerald-800 selection:text-white">
+
+    <!-- Üst Başlık ve İlerleme Alanı -->
+    <header class="bg-emerald-950 text-cream-50 border-b-4 border-gold-400 shadow-md sticky top-0 z-20">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 sm:py-5">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <!-- Başlık -->
+                <div>
+                    <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-cream-50 flex items-center gap-2">
+                        <span class="text-gold-400">✦</span>
+                        Arapça Mahreç ve Fesahat Talimi
+                    </h1>
+                    <p class="text-emerald-200/90 text-sm sm:text-base mt-1">
+                        Çalışmak istediğiniz harfe tıklayın ve harekeli talimi adım adım tekrarlayın.
+                    </p>
+                </div>
+
+                <!-- İlerleme Göstergesi ve Sıfırlama -->
+                <div class="flex items-center justify-between md:justify-end gap-4 bg-emerald-900/60 border border-gold-400/30 rounded-xl px-4 py-2.5">
+                    <div class="flex flex-col">
+                        <span class="text-xs text-emerald-200 uppercase tracking-wider font-medium">Tamamlanan Harfler</span>
+                        <div class="flex items-center gap-2 mt-0.5">
+                            <span id="progress-text" class="text-lg font-bold text-gold-300">0 / 28</span>
+                            <div class="w-24 sm:w-32 h-2 bg-emerald-950 rounded-full overflow-hidden border border-emerald-800">
+                                <div id="progress-bar" class="h-full bg-gradient-to-r from-gold-400 to-emerald-400 transition-all duration-300" style="width: 0%"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <button id="btn-reset-all" type="button" class="text-xs sm:text-sm px-3 py-2 rounded-lg bg-emerald-950/80 hover:bg-red-900/80 text-emerald-100 hover:text-white border border-emerald-700/60 hover:border-red-500/60 transition-colors cursor-pointer" title="Tüm ilerlemeyi sıfırla">
+                        Tümünü Sıfırla
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Ana İçerik: 28 Harf Izgarası -->
+    <main class="flex-grow max-w-6xl w-full mx-auto px-4 sm:px-6 py-8">
+        <!-- Harf Kartları (Sağdan Sola RTL) -->
+        <div id="letters-grid" dir="rtl" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-7 gap-3 sm:gap-4">
+            <!-- JavaScript ile dinamik olarak doldurulacak -->
+        </div>
+    </main>
+
+    <!-- Alt Bilgi -->
+    <footer class="bg-cream-200/70 border-t border-gold-400/30 py-4 text-center text-sm text-stone-600 mt-auto">
+        <p>Klasik Fesahat ve Mahreç Talimi • 28 Harf Eksiksiz Çalışma Seti</p>
+    </footer>
+
+    <!-- Harf Çalışma Ekranı (Modal) -->
+    <div id="practice-modal" class="fixed inset-0 z-40 hidden bg-emerald-950/80 backdrop-blur-sm overflow-y-auto">
+        <div class="min-h-screen px-2 sm:px-6 py-4 sm:py-8 flex items-center justify-center">
+            <div class="bg-cream-50 w-full max-w-5xl rounded-2xl shadow-2xl border-2 border-gold-400 overflow-hidden flex flex-col">
+                
+                <!-- Modal Üst Çubuk -->
+                <div class="bg-emerald-950 text-cream-50 px-4 sm:px-6 py-4 border-b-2 border-gold-400 flex flex-wrap items-center justify-between gap-3">
+                    <!-- Geri Dön Butonu -->
+                    <button id="btn-close-modal" type="button" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-emerald-900 hover:bg-emerald-800 text-cream-50 border border-gold-400/40 transition-colors text-sm font-medium cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+                        <span>Harflere Dön</span>
+                    </button>
+
+                    <!-- Seçili Harf Başlığı -->
+                    <div class="flex items-center gap-3">
+                        <span id="modal-letter-badge" class="arabic-text text-3xl sm:text-4xl font-bold text-gold-300 leading-none px-2"></span>
+                        <div class="flex flex-col">
+                            <span id="modal-letter-name" class="text-lg sm:text-xl font-bold text-white leading-tight"></span>
+                            <span id="modal-letter-index" class="text-xs text-emerald-300"></span>
+                        </div>
+                    </div>
+
+                    <!-- Önceki / Sonraki ve Yazı Boyutu Kontrolleri -->
+                    <div class="flex items-center gap-2">
+                        <!-- Yazı Boyutu -->
+                        <div class="flex items-center bg-emerald-900 rounded-xl border border-gold-400/30 p-1 mr-1">
+                            <button id="btn-font-dec" type="button" class="px-2.5 py-1 text-sm font-bold text-cream-50 hover:bg-emerald-800 rounded-lg transition-colors cursor-pointer" title="Yazıyı Küçült">A-</button>
+                            <span class="w-px h-4 bg-emerald-700 mx-0.5"></span>
+                            <button id="btn-font-inc" type="button" class="px-2.5 py-1 text-sm font-bold text-cream-50 hover:bg-emerald-800 rounded-lg transition-colors cursor-pointer" title="Yazıyı Büyüt">A+</button>
+                        </div>
+
+                        <!-- Önceki / Sonraki Harf -->
+                        <button id="btn-prev-letter" type="button" class="p-2 rounded-xl bg-emerald-900 hover:bg-emerald-800 text-cream-50 border border-gold-400/40 transition-colors cursor-pointer" title="Önceki Harf (Sol Ok)">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+                        </button>
+                        <button id="btn-next-letter" type="button" class="p-2 rounded-xl bg-emerald-900 hover:bg-emerald-800 text-cream-50 border border-gold-400/40 transition-colors cursor-pointer" title="Sonraki Harf (Sağ Ok)">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Talim Alanı (3 Satır, Sağdan Sola) -->
+                <div class="p-4 sm:p-8 bg-cream-100 flex-grow">
+                    <p class="text-center text-xs sm:text-sm text-stone-500 mb-5">
+                        Sağdan sola doğru okuyun. Kaldığınız yeri takip etmek ve vurgulamak için herhangi bir kelimeye tıklayın.
+                    </p>
+
+                    <div id="practice-rows" dir="rtl" class="space-y-4 sm:space-y-6">
+                        <!-- Satır 1 (4 buton), Satır 2 (4 buton), Satır 3 (3 buton) JS ile oluşacak -->
+                    </div>
+                </div>
+
+                <!-- Modal Alt Çubuk (Aksiyonlar) -->
+                <div class="bg-cream-200/80 px-4 sm:px-6 py-4 border-t border-gold-400/40 flex flex-wrap items-center justify-between gap-3">
+                    <button id="btn-clear-syllables" type="button" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-stone-100 text-stone-700 border border-stone-300 font-medium text-sm transition-colors cursor-pointer shadow-sm">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                        <span>Tekrarla (İşaretleri Temizle)</span>
+                    </button>
+
+                    <button id="btn-toggle-complete" type="button" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-semibold text-sm transition-all cursor-pointer shadow-sm">
+                        <!-- JS ile güncellenecek -->
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Özel Onay Kutusu (Tümünü Sıfırla için) -->
+    <div id="confirm-modal" class="fixed inset-0 z-50 hidden bg-emerald-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-cream-50 max-w-md w-full rounded-2xl border-2 border-gold-400 shadow-2xl p-6 text-center">
+            <div class="w-12 h-12 rounded-full bg-red-100 text-red-700 flex items-center justify-center mx-auto mb-4">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+            </div>
+            <h3 class="text-lg font-bold text-stone-800">Tüm İlerlemeyi Sıfırla</h3>
+            <p class="text-sm text-stone-600 mt-2">Tamamlandı olarak işaretlediğiniz tüm harflerin kaydı silinecektir. Emin misiniz?</p>
+            <div class="mt-6 flex items-center justify-center gap-3">
+                <button id="btn-confirm-cancel" type="button" class="px-4 py-2 rounded-xl bg-stone-200 hover:bg-stone-300 text-stone-800 font-medium text-sm transition-colors cursor-pointer">
+                    Vazgeç
+                </button>
+                <button id="btn-confirm-ok" type="button" class="px-4 py-2 rounded-xl bg-red-700 hover:bg-red-800 text-white font-medium text-sm transition-colors cursor-pointer">
+                    Evet, Sıfırla
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        "use strict";
+
+        // 28 Arap Harfi ve Eksiksiz Harekeli Mahreç Talimi Verisi (6. kelimede şedde yok, sadece tenvin)
+        const ARABIC_LETTERS = [
+            { id: 1, char: "أ", name: "Elif / Hemze", rows: [["أَا", "إِي", "أُو", "بَأْ"], ["أُو", "أًا", "أَنِ", "أَأْنَ"], ["مِنَ الْمُؤْنِ", "مَئِيئًا", "أَنِئًا"]] },
+            { id: 2, char: "ب", name: "Bâ", rows: [["بَا", "بِي", "بُو", "بَبْ"], ["بُو", "بًا", "بَنِ", "بَبْنَ"], ["مِنَ الْمُبْنِ", "مَبِيبًا", "بَنِبًا"]] },
+            { id: 3, char: "ت", name: "Tâ", rows: [["تَا", "تِي", "تُو", "بَتْ"], ["تُو", "تًا", "تَنِ", "تَتْنَ"], ["مِنَ الْمُتْنِ", "مَتِيتًا", "تَنِتًا"]] },
+            { id: 4, char: "ث", name: "Sâ", rows: [["ثَا", "ثِي", "ثُو", "بَثْ"], ["ثُو", "ثًا", "ثَنِ", "ثَثْنَ"], ["مِنَ الْمُثْنِ", "مَثِيثًا", "ثَنِثًا"]] },
+            { id: 5, char: "ج", name: "Cîm", rows: [["جَا", "جِي", "جُو", "بَجْ"], ["جُو", "جًا", "جَنِ", "جَجْنَ"], ["مِنَ الْمُجْنِ", "مَجِيجًا", "جَنِجًا"]] },
+            { id: 6, char: "ح", name: "Hâ", rows: [["حَا", "حِي", "حُو", "بَحْ"], ["حُو", "حًا", "حَنِ", "حَحْنَ"], ["مِنَ الْمُحْنِ", "مَحِيحًا", "حَنِحًا"]] },
+            { id: 7, char: "خ", name: "Hı", rows: [["خَا", "خِي", "خُو", "بَخْ"], ["خُو", "خًا", "خَنِ", "خَخْنَ"], ["مِنَ الْمُخْنِ", "مَخِيخًا", "خَنِخًا"]] },
+            { id: 8, char: "د", name: "Dâl", rows: [["دَا", "دِي", "دُو", "بَدْ"], ["دُو", "دًا", "دَنِ", "دَدْنَ"], ["مِنَ الْمُدْنِ", "مَدِيدًا", "دَنِدًا"]] },
+            { id: 9, char: "ذ", name: "Zâl", rows: [["ذَا", "ذِي", "ذُو", "بَذْ"], ["ذُو", "ذًا", "ذَنِ", "ذَذْنَ"], ["مِنَ الْمُذْنِ", "مَذِيذًا", "ذَنِذًا"]] },
+            { id: 10, char: "ر", name: "Râ", rows: [["رَا", "رِي", "رُو", "بَرْ"], ["رُو", "رًا", "رَنِ", "رَرْنَ"], ["مِنَ الْمُرْنِ", "مَرِيرًا", "رَنِرًا"]] },
+            { id: 11, char: "ز", name: "Zây", rows: [["زَا", "زِي", "زُو", "بَزْ"], ["زُو", "زًا", "زَنِ", "زَزْنَ"], ["مِنَ الْمُزْنِ", "مَزِيزًا", "زَنِزًا"]] },
+            { id: 12, char: "س", name: "Sîn", rows: [["سَا", "سِي", "سُو", "بَسْ"], ["سُو", "سًا", "سَنِ", "سَسْنَ"], ["مِنَ الْمُسْنِ", "مَسِيسًا", "سَنِسًا"]] },
+            { id: 13, char: "ش", name: "Şîn", rows: [["شَا", "شِي", "شُو", "بَشْ"], ["شُو", "شًا", "شَنِ", "شَشْنَ"], ["مِنَ الْمُشْنِ", "مَشِيشًا", "شَنِشًا"]] },
+            { id: 14, char: "ص", name: "Sâd", rows: [["صَا", "صِي", "صُو", "بَصْ"], ["صُو", "صًا", "صَنِ", "صَصْنَ"], ["مِنَ الْمُصْنِ", "مَصِيصًا", "صَنِصًا"]] },
+            { id: 15, char: "ض", name: "Dâd", rows: [["ضَا", "ضِي", "ضُو", "بَضْ"], ["ضُو", "ضًا", "ضَنِ", "ضَضْنَ"], ["مِنَ الْمُضْنِ", "مَضِيضًا", "ضَنِضًا"]] },
+            { id: 16, char: "ط", name: "Tı", rows: [["طَا", "طِي", "طُو", "بَطْ"], ["طُو", "طًا", "طَنِ", "طَطْنَ"], ["مِنَ الْمُطْنِ", "مَطِيطًا", "طَنِطًا"]] },
+            { id: 17, char: "ظ", name: "Zı", rows: [["ظَا", "ظِي", "ظُو", "بَظْ"], ["ظُو", "ظًا", "ظَنِ", "ظَظْنَ"], ["مِنَ الْمُظْنِ", "مَظِيظًا", "ظَنِظًا"]] },
+            { id: 18, char: "ع", name: "Ayn", rows: [["عَا", "عِي", "عُو", "بَعْ"], ["عُو", "عًا", "عَنِ", "عَعْنَ"], ["مِنَ الْمُعْنِ", "مَعِيعًا", "عَنِعًا"]] },
+            { id: 19, char: "غ", name: "Gayn", rows: [["غَا", "غِي", "غُو", "بَغْ"], ["غُو", "غًا", "غَنِ", "غَغْنَ"], ["مِنَ الْمُغْنِ", "مَغِيغًا", "غَنِغًا"]] },
+            { id: 20, char: "ف", name: "Fâ", rows: [["فَا", "فِي", "فُو", "بَفْ"], ["فُو", "فًا", "فَنِ", "فَفْنَ"], ["مِنَ الْمُفْنِ", "مَفِيفًا", "فَنِفًا"]] },
+            { id: 21, char: "ق", name: "Kâf", rows: [["قَا", "قِي", "قُو", "بَقْ"], ["قُو", "قًا", "قَنِ", "قَقْنَ"], ["مِنَ الْمُقْنِ", "مَقِيقًا", "قَنِقًا"]] },
+            { id: 22, char: "ك", name: "Kêf", rows: [["كَا", "كِي", "كُو", "بَكْ"], ["كُو", "كًا", "كَنِ", "كَكْنَ"], ["مِنَ الْمُكْنِ", "مَكِيكًا", "كَنِكًا"]] },
+            { id: 23, char: "ل", name: "Lâm", rows: [["لَا", "لِي", "لُو", "بَلْ"], ["لُو", "لًا", "لَنِ", "لَلْنَ"], ["مِنَ الْمُلْنِ", "مَلِيلًا", "لَنِلًا"]] },
+            { id: 24, char: "م", name: "Mîm", rows: [["مَا", "مِي", "مُو", "بَمْ"], ["مُو", "مًا", "مَنِ", "مَمْنَ"], ["مِنَ الْمُمْنِ", "مَمِيمًا", "مَنِمًا"]] },
+            { id: 25, char: "ن", name: "Nûn", rows: [["نَا", "نِي", "نُو", "بَنْ"], ["نُو", "نًا", "نَنِ", "نَنْنَ"], ["مِنَ الْمُنْنِ", "مَنِينًا", "نَنِنًا"]] },
+            { id: 26, char: "و", name: "Vâv", rows: [["وَا", "وِي", "وُو", "بَوْ"], ["وُو", "وًا", "وَنِ", "وَوْنَ"], ["مِنَ الْمُوْنِ", "مَوِيوًا", "وَنِوًا"]] },
+            { id: 27, char: "هـ", name: "Hâ", rows: [["هَا", "هِي", "هُو", "بَهْ"], ["هُو", "هًا", "هَنِ", "هَهْنَ"], ["مِنَ الْمُهْنِ", "مَهِيهًا", "هَنِهًا"]] },
+            { id: 28, char: "ي", name: "Yâ", rows: [["يَا", "يِي", "يُو", "بَيْ"], ["يُو", "يًا", "يَنِ", "يَيْنَ"], ["مِنَ الْمُيْنِ", "مَيِييًا", "يَنِيًا"]] }
+        ];
+
+        // Uygulama Durumu (State)
+        const STORAGE_KEY_COMPLETED = 'mahrec_completed_letters_v1';
+        const STORAGE_KEY_FONTSIZE = 'mahrec_font_size_v1';
+
+        let completedIds = new Set();
+        let currentLetterIndex = null;
+        let currentFontSize = 3;
+
+        // DOM Elemanları
+        const lettersGrid = document.getElementById('letters-grid');
+        const progressText = document.getElementById('progress-text');
+        const progressBar = document.getElementById('progress-bar');
+        const practiceModal = document.getElementById('practice-modal');
+        const practiceRows = document.getElementById('practice-rows');
+        const modalLetterBadge = document.getElementById('modal-letter-badge');
+        const modalLetterName = document.getElementById('modal-letter-name');
+        const modalLetterIndex = document.getElementById('modal-letter-index');
+        const btnToggleComplete = document.getElementById('btn-toggle-complete');
+        const confirmModal = document.getElementById('confirm-modal');
+
+        // LocalStorage'dan verileri güvenli şekilde yükle
+        function loadState() {
+            try {
+                const savedCompleted = localStorage.getItem(STORAGE_KEY_COMPLETED);
+                if (savedCompleted) {
+                    const parsed = JSON.parse(savedCompleted);
+                    if (Array.isArray(parsed)) {
+                        completedIds = new Set(parsed);
+                    }
+                }
+                const savedFont = localStorage.getItem(STORAGE_KEY_FONTSIZE);
+                if (savedFont) {
+                    const f = parseFloat(savedFont);
+                    if (!isNaN(f) && f >= 1.75 && f <= 5) {
+                        currentFontSize = f;
+                    }
+                }
+            } catch (e) {
+                console.warn('Veri yükleme uyarısı:', e);
+            }
+        }
+
+        // LocalStorage'a güvenli şekilde kaydet
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY_COMPLETED, JSON.stringify(Array.from(completedIds)));
+                localStorage.setItem(STORAGE_KEY_FONTSIZE, currentFontSize.toString());
+            } catch (e) {
+                console.warn('Veri kaydetme uyarısı:', e);
+            }
+        }
+
+        // İlerleme çubuğunu güncelle
+        function updateProgressUI() {
+            const count = completedIds.size;
+            const total = ARABIC_LETTERS.length;
+            progressText.textContent = `${count} / ${total}`;
+            const percent = Math.round((count / total) * 100);
+            progressBar.style.width = `${percent}%`;
+        }
+
+        // Ana ekrandaki 28 harf kartını oluştur
+        function renderLettersGrid() {
+            lettersGrid.innerHTML = '';
+            ARABIC_LETTERS.forEach((letter, index) => {
+                const isDone = completedIds.has(letter.id);
+                
+                const card = document.createElement('button');
+                card.type = 'button';
+                card.className = `group relative flex flex-col items-center justify-center p-4 sm:p-5 rounded-2xl border-2 transition-all duration-200 cursor-pointer shadow-sm hover:shadow-md hover:-translate-y-0.5 focus:outline-none focus:ring-2 focus:ring-emerald-700 ${
+                    isDone 
+                        ? 'bg-emerald-50/90 border-emerald-600/60 hover:border-emerald-700' 
+                        : 'bg-white border-gold-300/70 hover:border-gold-500 hover:bg-cream-50'
+                }`;
+
+                card.innerHTML = `
+                    <span class="absolute top-2.5 right-3 text-xs font-semibold text-stone-400 group-hover:text-emerald-800 transition-colors">
+                        ${letter.id}
+                    </span>
+                    ${isDone ? `
+                        <span class="absolute top-2.5 left-2.5 w-6 h-6 rounded-full bg-emerald-700 text-white flex items-center justify-center shadow-sm" title="Tamamlandı">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
+                        </span>
+                    ` : ''}
+                    <span class="arabic-text text-5xl sm:text-6xl font-bold text-emerald-950 group-hover:text-emerald-800 transition-colors my-1 leading-normal">
+                        ${letter.char}
+                    </span>
+                    <span class="text-sm font-semibold text-stone-700 group-hover:text-emerald-950 mt-1">
+                        ${letter.name}
+                    </span>
+                `;
+
+                card.addEventListener('click', () => openPracticeModal(index));
+                lettersGrid.appendChild(card);
+            });
+
+            updateProgressUI();
+        }
+
+        // Çalışma ekranını aç
+        function openPracticeModal(index) {
+            currentLetterIndex = index;
+            renderPracticeContent();
+            practiceModal.classList.remove('hidden');
+            document.body.classList.add('overflow-hidden');
+        }
+
+        // Çalışma ekranını kapat
+        function closePracticeModal() {
+            practiceModal.classList.add('hidden');
+            document.body.classList.remove('overflow-hidden');
+            currentLetterIndex = null;
+        }
+
+        // Seçili harfin talim içeriğini ekrana çiz
+        function renderPracticeContent() {
+            if (currentLetterIndex === null) return;
+            const letter = ARABIC_LETTERS[currentLetterIndex];
+
+            modalLetterBadge.textContent = letter.char;
+            modalLetterName.textContent = letter.name;
+            modalLetterIndex.textContent = `Harf ${letter.id} / 28`;
+
+            practiceRows.innerHTML = '';
+            letter.rows.forEach((rowItems) => {
+                const rowDiv = document.createElement('div');
+                const gridCols = rowItems.length === 4 
+                    ? 'grid-cols-2 sm:grid-cols-4' 
+                    : 'grid-cols-1 sm:grid-cols-3';
+
+                rowDiv.className = `grid ${gridCols} gap-3 sm:gap-4`;
+
+                rowItems.forEach((word) => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.dataset.active = 'false';
+                    btn.dataset.word = word;
+                    btn.className = 'syllable-btn w-full py-4 sm:py-6 px-3 rounded-2xl border-2 border-gold-300 bg-white text-emerald-950 hover:border-gold-500 hover:bg-cream-50 shadow-sm transition-all duration-200 flex items-center justify-center cursor-pointer focus:outline-none focus:ring-2 focus:ring-emerald-700';
+                    
+                    const span = document.createElement('span');
+                    span.className = 'arabic-text font-bold select-none text-center';
+                    span.style.fontSize = `${currentFontSize}rem`;
+                    span.textContent = word;
+
+                    btn.appendChild(span);
+
+                    btn.addEventListener('click', () => {
+                        const isActive = btn.dataset.active === 'true';
+                        if (isActive) {
+                            btn.dataset.active = 'false';
+                            btn.classList.remove('bg-emerald-900', 'text-gold-200', 'border-gold-400', 'shadow-md');
+                            btn.classList.add('bg-white', 'text-emerald-950', 'border-gold-300');
+                        } else {
+                            btn.dataset.active = 'true';
+                            btn.classList.remove('bg-white', 'text-emerald-950', 'border-gold-300');
+                            btn.classList.add('bg-emerald-900', 'text-gold-200', 'border-gold-400', 'shadow-md', 'animate-pulse-soft');
+                            setTimeout(() => btn.classList.remove('animate-pulse-soft'), 300);
+                        }
+                    });
+
+                    rowDiv.appendChild(btn);
+                });
+
+                practiceRows.appendChild(rowDiv);
+            });
+
+            updateCompleteButtonUI();
+        }
+
+        // Tamamlandı butonunun görünümünü güncelle
+        function updateCompleteButtonUI() {
+            if (currentLetterIndex === null) return;
+            const letter = ARABIC_LETTERS[currentLetterIndex];
+            const isDone = completedIds.has(letter.id);
+
+            if (isDone) {
+                btnToggleComplete.className = 'inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-semibold text-sm transition-all cursor-pointer shadow-sm bg-emerald-100 hover:bg-emerald-200 text-emerald-900 border-2 border-emerald-600';
+                btnToggleComplete.innerHTML = `
+                    <svg class="w-5 h-5 text-emerald-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>
+                    <span>Tamamlandı (Kaldır)</span>
+                `;
+            } else {
+                btnToggleComplete.className = 'inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-semibold text-sm transition-all cursor-pointer shadow-sm bg-emerald-800 hover:bg-emerald-900 text-white border-2 border-emerald-950';
+                btnToggleComplete.innerHTML = `
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    <span>Bu Harfi Tamamlandı İşaretle</span>
+                `;
+            }
+        }
+
+        // Yazı boyutunu dinamik güncelle
+        function applyFontSize() {
+            const spans = practiceRows.querySelectorAll('.syllable-btn span');
+            spans.forEach(s => {
+                s.style.fontSize = `${currentFontSize}rem`;
+            });
+            saveState();
+        }
+
+        // Olay Dinleyicileri
+        document.getElementById('btn-close-modal').addEventListener('click', closePracticeModal);
+
+        practiceModal.addEventListener('click', (e) => {
+            if (e.target === practiceModal || e.target === practiceModal.firstElementChild) {
+                closePracticeModal();
+            }
+        });
+
+        document.getElementById('btn-prev-letter').addEventListener('click', () => {
+            if (currentLetterIndex === null) return;
+            currentLetterIndex = (currentLetterIndex - 1 + ARABIC_LETTERS.length) % ARABIC_LETTERS.length;
+            renderPracticeContent();
+        });
+
+        document.getElementById('btn-next-letter').addEventListener('click', () => {
+            if (currentLetterIndex === null) return;
+            currentLetterIndex = (currentLetterIndex + 1) % ARABIC_LETTERS.length;
+            renderPracticeContent();
+        });
+
+        document.getElementById('btn-font-dec').addEventListener('click', () => {
+            if (currentFontSize > 1.8) {
+                currentFontSize = Math.round((currentFontSize - 0.35) * 100) / 100;
+                applyFontSize();
+            }
+        });
+
+        document.getElementById('btn-font-inc').addEventListener('click', () => {
+            if (currentFontSize < 4.8) {
+                currentFontSize = Math.round((currentFontSize + 0.35) * 100) / 100;
+                applyFontSize();
+            }
+        });
+
+        document.getElementById('btn-clear-syllables').addEventListener('click', () => {
+            const btns = practiceRows.querySelectorAll('.syllable-btn');
+            btns.forEach(btn => {
+                btn.dataset.active = 'false';
+                btn.classList.remove('bg-emerald-900', 'text-gold-200', 'border-gold-400', 'shadow-md');
+                btn.classList.add('bg-white', 'text-emerald-950', 'border-gold-300');
+            });
+        });
+
+        btnToggleComplete.addEventListener('click', () => {
+            if (currentLetterIndex === null) return;
+            const letter = ARABIC_LETTERS[currentLetterIndex];
+            if (completedIds.has(letter.id)) {
+                completedIds.delete(letter.id);
+            } else {
+                completedIds.add(letter.id);
+            }
+            saveState();
+            updateCompleteButtonUI();
+            renderLettersGrid();
+        });
+
+        document.getElementById('btn-reset-all').addEventListener('click', () => {
+            confirmModal.classList.remove('hidden');
+        });
+
+        document.getElementById('btn-confirm-cancel').addEventListener('click', () => {
+            confirmModal.classList.add('hidden');
+        });
+
+        document.getElementById('btn-confirm-ok').addEventListener('click', () => {
+            completedIds.clear();
+            saveState();
+            renderLettersGrid();
+            if (currentLetterIndex !== null) {
+                updateCompleteButtonUI();
+            }
+            confirmModal.classList.add('hidden');
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (!confirmModal.classList.contains('hidden')) {
+                if (e.key === 'Escape') confirmModal.classList.add('hidden');
+                return;
+            }
+            if (practiceModal.classList.contains('hidden')) return;
+
+            if (e.key === 'Escape') {
+                closePracticeModal();
+            } else if (e.key === 'ArrowLeft') {
+                currentLetterIndex = (currentLetterIndex - 1 + ARABIC_LETTERS.length) % ARABIC_LETTERS.length;
+                renderPracticeContent();
+            } else if (e.key === 'ArrowRight') {
+                currentLetterIndex = (currentLetterIndex + 1) % ARABIC_LETTERS.length;
+                renderPracticeContent();
+            }
+        });
+
+        // Başlangıç
+        loadState();
+        renderLettersGrid();
+    </script>
+</body>
+</html>
